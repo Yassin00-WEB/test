@@ -1,8 +1,6 @@
-import { BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
-import { config } from './app/app.config.server';
+import { AppServerModule } from './app/app.server.module';
 
-const bootstrap = (context: BootstrapContext) =>
-    bootstrapApplication(AppComponent, config, context);
-
-export default bootstrap;
+// Pour le rendu côté serveur avec un module (non standalone),
+// on exporte directement le module serveur. Angular SSR (CommonEngine)
+// attend soit un Type<{}> (module), soit une fonction de bootstrap.
+export default AppServerModule;

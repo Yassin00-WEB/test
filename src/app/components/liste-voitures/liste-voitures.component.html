@@ -1,0 +1,137 @@
+<h2>Gestion des voitures</h2>
+
+<p><a routerLink="/ajouter">Retour</a></p>
+
+<div *ngIf="filteredVoitures.length > 0" class="voitures-list">
+  <h3>Liste des voitures</h3>
+  <ul>
+    <li *ngFor="let voiture of filteredVoitures">
+      {{ voiture.marque }} {{ voiture.modele }} ({{ voiture.annee }})
+      <button (click)="selectVoiture(voiture)">Modifier</button>
+      <button (click)="showDetail(voiture)">Détail</button>
+      <button (click)="deleteVoiture(voiture.id!)">Supprimer</button>
+    </li>
+  </ul>
+</div>
+
+<div *ngIf="filteredVoitures.length === 0" class="no-results">
+  Aucune voiture trouvée.
+</div>
+
+<div *ngIf="detailVoiture" class="detail-voiture">
+  <h3>Voiture sélectionnée</h3>
+  <div class="detail-content">
+    <p><strong>ID:</strong> {{ detailVoiture.id }}</p>
+    <p><strong>Marque:</strong> {{ detailVoiture.marque }}</p>
+    <p><strong>Modèle:</strong> {{ detailVoiture.modele }}</p>
+    <p><strong>Date Fabrication:</strong> {{ detailVoiture.dateFabrication }}</p>
+    <p><strong>Email:</strong> {{ detailVoiture.contact.email }}</p>
+    <p><strong>Téléphone:</strong> {{ detailVoiture.contact.telephone }}</p>
+  </div>
+  <button (click)="closeDetail()" class="close-btn">Fermer</button>
+</div>
+
+<div *ngIf="selectedVoiture">
+  <h3>Modifier la voiture</h3>
+
+  <form [formGroup]="carForm" (ngSubmit)="onSubmit()">
+
+    <label>
+      Marque:
+      <input
+        type="text"
+        formControlName="marque"
+        [class.error]="marque?.invalid && marque?.touched"
+      />
+      <div *ngIf="marque?.invalid && marque?.touched" class="error-message">
+        <div *ngIf="marque?.errors?.['required']">La marque est obligatoire.</div>
+        <div *ngIf="marque?.errors?.['minlength']">
+          La marque doit contenir au moins {{ marque?.errors?.['minlength']?.requiredLength }} caractères.
+        </div>
+        <div *ngIf="marque?.errors?.['pattern']">
+          La marque ne peut contenir que des lettres.
+        </div>
+      </div>
+    </label>
+
+    <label>
+      Modèle:
+      <input
+        type="text"
+        formControlName="modele"
+        [class.error]="modele?.invalid && modele?.touched"
+      />
+      <div *ngIf="modele?.invalid && modele?.touched" class="error-message">
+        <div *ngIf="modele?.errors?.['required']">Le modèle est obligatoire.</div>
+        <div *ngIf="modele?.errors?.['minlength']">
+          Le modèle doit contenir au moins {{ modele?.errors?.['minlength']?.requiredLength }} caractères.
+        </div>
+        <div *ngIf="modele?.errors?.['pattern']">
+          Le modèle contient des caractères invalides.
+        </div>
+      </div>
+    </label>
+
+    <label>
+      Date de fabrication:
+      <input
+        type="date"
+        formControlName="dateFabrication"
+        [class.error]="dateFabrication?.invalid && dateFabrication?.touched"
+      />
+      <div *ngIf="dateFabrication?.invalid && dateFabrication?.touched" class="error-message">
+        <div *ngIf="dateFabrication?.errors?.['required']">La date de fabrication est obligatoire.</div>
+      </div>
+    </label>
+
+    <div formGroupName="contact" class="nested-form-group">
+      <h4>Informations de contact</h4>
+
+      <label>
+        Email:
+        <input
+          type="email"
+          formControlName="email"
+          [class.error]="email?.invalid && email?.touched"
+        />
+        <div *ngIf="email?.invalid && email?.touched" class="error-message">
+          <div *ngIf="email?.errors?.['required']">L'email est obligatoire.</div>
+          <div *ngIf="email?.errors?.['email']">L'email n'est pas valide.</div>
+          <div *ngIf="email?.errors?.['minlength']">
+            L'email doit contenir au moins {{ email?.errors?.['minlength']?.requiredLength }} caractères.
+          </div>
+        </div>
+      </label>
+
+      <label>
+        Téléphone:
+        <input
+          type="tel"
+          formControlName="telephone"
+          placeholder="12345678"
+          [class.error]="telephone?.invalid && telephone?.touched"
+        />
+        <div *ngIf="telephone?.invalid && telephone?.touched" class="error-message">
+          <div *ngIf="telephone?.errors?.['required']">Le téléphone est obligatoire.</div>
+          <div *ngIf="telephone?.errors?.['pattern']">
+            Le téléphone doit contenir au moins 8 chiffres.
+          </div>
+        </div>
+      </label>
+
+      <div *ngIf="contact?.invalid && contact?.touched" class="error-message">
+        <div *ngIf="carForm.get('contact')?.get('email')?.errors?.['required']">
+          Le champ email dans le groupe contact est requis.
+        </div>
+        <div *ngIf="carForm.controls['contact']?.get('telephone')?.errors?.['required']">
+          Le champ téléphone dans le groupe contact est requis.
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button type="submit" [disabled]="carForm.invalid">Modifier</button>
+      <button type="button" (click)="cancelEdit()">Annuler</button>
+    </div>
+  </form>
+</div>
